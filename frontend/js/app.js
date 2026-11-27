@@ -3,18 +3,18 @@
  * Инициализирует аудио-движок, UI, Поток, караоке и горячие клавиши.
  */
 
-import { state, updateState } from './state.js';
+import { state, updateState } from './core/state.js';
 import { getAuthToken, clearAuthToken } from './config.js';
 import { apiFetch, checkAuthStatus } from './api.js';
 import { initPlayer, togglePlay, nextTrack, prevTrack, seekTime, setVolume, toggleMute, toggleShuffle, toggleRepeat, restorePlaybackSession, restorePlaybackFromRemote } from './player.js';
-import { initStream } from './stream.js';
+import { initStream } from './services/stream.js';
 import { initLyrics, toggleLyricsOverlay } from './lyrics.js';
 import { initQueueUI, toggleQueueDrawer } from './queue.js';
 import { initUI, switchView, loadLibraryTracks, loadPlaylistsData, showAuthModal, updateUserInfoUI, loadDuplicates, toggleEqualizerModal } from './ui.js';
 import { toggleExpandedPlayer } from './ui/expandedPlayer.js';
 import { mountLayout } from './components/layout.js';
 import { loadFrontendPlugins } from './pluginLoader.js';
-import { initRemoteConnect } from './remote.js';
+import { initRemoteConnect } from './services/remote.js';
 import { openExternalUrl } from './ui/settings.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
