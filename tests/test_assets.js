@@ -74,4 +74,13 @@ assert.ok(searchJs.includes('downloadCandidate'), 'search.js должен под
 assert.ok(searchJs.includes('toggleCandidatePreview'), 'search.js должен поддерживать предпрослушивание кандидатов');
 console.log('✓ Архитектура динамического поиска по фонотеке и сети успешно верифицирована');
 
+// 7. Проверяем интеграцию переименования плейлистов во фронтенде (Desktop & Server Web UI)
+const apiJs = fs.readFileSync(path.join(frontendDir, 'js', 'api.js'), 'utf8');
+assert.ok(apiJs.includes('export async function renamePlaylist'), 'api.js должен экспортировать renamePlaylist');
+const playlistsViewJs = fs.readFileSync(path.join(frontendDir, 'js', 'components', 'views', 'playlistsView.js'), 'utf8');
+assert.ok(playlistsViewJs.includes('btnRenamePlaylist'), 'playlistsView.js должен содержать кнопку btnRenamePlaylist');
+const playlistsJs = fs.readFileSync(path.join(frontendDir, 'js', 'ui', 'playlists.js'), 'utf8');
+assert.ok(playlistsJs.includes('promptRenamePlaylist'), 'ui/playlists.js должен содержать promptRenamePlaylist');
+console.log('✓ Интеграция переименования плейлистов во фронтенде верифицирована');
+
 console.log('--- ВСЕ АССЕТ-ТЕСТЫ УСПЕШНО ПРОЙДЕНЫ! ---');
