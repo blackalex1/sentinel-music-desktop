@@ -1,0 +1,1086 @@
+/* Sentinel Design System — Экран «Главное», карточки настроений и «Поток» (Obsidian Glass) */
+
+.stream-hero-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  border-radius: var(--radius-lg);
+  padding: 40px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-card), var(--glass-highlight);
+}
+
+.stream-orb-container {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  margin-bottom: 24px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.stream-orb {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--orb-core);
+  box-shadow: 0 10px 36px var(--primary-glow), inset 0 0 24px rgba(255, 255, 255, 0.35);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.stream-orb-container:hover .stream-orb {
+  transform: scale(1.04);
+}
+
+.stream-orb.playing {
+  box-shadow: 0 14px 48px var(--primary-glow), inset 0 0 28px rgba(255, 255, 255, 0.45);
+}
+
+.stream-orb-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: var(--bg-modal);
+  backdrop-filter: var(--blur-modal);
+  -webkit-backdrop-filter: var(--blur-modal);
+  border: 1.5px solid var(--border-highlight);
+  color: var(--text-primary);
+  font-size: 1.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  z-index: 3;
+}
+
+.stream-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+  letter-spacing: var(--tracking-tight);
+}
+
+.stream-artist {
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+  margin-bottom: 22px;
+  max-width: 520px;
+  letter-spacing: var(--tracking-tight);
+}
+
+.stream-mood-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  z-index: 2;
+}
+
+.mood-chip {
+  padding: 7px 15px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: var(--tracking-tight);
+  transition: all var(--transition-fast);
+}
+
+.mood-chip:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+  border-color: var(--border-highlight);
+}
+
+.mood-chip.active {
+  background: var(--primary-gradient);
+  color: var(--text-on-accent);
+  border-color: transparent;
+  font-weight: 600;
+  box-shadow: 0 3px 14px var(--primary-glow);
+}
+
+/* Баннер статуса психоакустической аналитики */
+.stream-analytics-banner {
+  margin: 0 0 18px 0;
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card), var(--glass-highlight);
+  padding: 13px 16px;
+  text-align: left;
+  z-index: 2;
+}
+
+.analytics-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 9px;
+}
+
+.analytics-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.analytics-moods {
+  font-size: 0.80rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.btn-analytics-action {
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-gradient);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-on-accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.btn-analytics-action:hover {
+  background: var(--primary-gradient-hover);
+  transform: translateY(-1px);
+}
+
+.analytics-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.analytics-progress-fill {
+  height: 100%;
+  background: var(--primary-gradient);
+  transition: width 0.4s ease;
+}
+
+.analytics-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--badge-info-bg);
+  border: 1px solid var(--badge-info-border);
+  font-size: 0.70rem;
+  font-weight: 600;
+  color: var(--badge-info-text);
+  letter-spacing: 0.04em;
+}
+
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary-hover);
+  box-shadow: 0 0 6px var(--primary-glow);
+}
+
+/* ==========================================================================
+   Sentinel Music — Экран «Поток» (Adaptive Personal Stream)
+   ========================================================================== */
+
+#viewStream,
+.view-stream-container {
+  position: relative;
+  min-height: calc(100vh - 130px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 20px 44px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  user-select: none;
+}
+
+.stream-ambient-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 30%, var(--primary-tint) 0%, rgba(56, 189, 248, 0.05) 36%, transparent 65%);
+  transition: background 0.6s ease;
+}
+
+.aurora-blob {
+  display: none !important;
+}
+
+.view-stream-container[data-mood="energy"] .stream-ambient-glow {
+  background: radial-gradient(circle at 50% 30%, rgba(249, 115, 22, 0.14) 0%, rgba(236, 72, 153, 0.07) 36%, transparent 65%);
+}
+
+.view-stream-container[data-mood="chill"] .stream-ambient-glow {
+  background: radial-gradient(circle at 50% 30%, rgba(13, 148, 136, 0.14) 0%, rgba(94, 106, 210, 0.08) 36%, transparent 65%);
+}
+
+.view-stream-container[data-mood="happy"] .stream-ambient-glow {
+  background: radial-gradient(circle at 50% 30%, rgba(234, 179, 8, 0.13) 0%, rgba(56, 189, 248, 0.07) 36%, transparent 65%);
+}
+
+.view-stream-container[data-mood="sad"] .stream-ambient-glow {
+  background: radial-gradient(circle at 50% 30%, rgba(71, 85, 105, 0.18) 0%, rgba(94, 106, 210, 0.08) 36%, transparent 65%);
+}
+
+.stream-stage-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100% !important;
+  max-width: 780px;
+  margin: 0 auto !important;
+}
+
+/* Верхний бейдж статуса */
+.stream-header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--badge-info-bg);
+  border: 1px solid var(--badge-info-border);
+  margin-bottom: 16px;
+  box-shadow: var(--glass-highlight);
+}
+
+.stream-badge-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px var(--accent-cyan-glow);
+}
+
+.stream-badge-text {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  color: var(--badge-info-text);
+  text-transform: uppercase;
+}
+
+/* Центральная сфера Потока */
+.stream-orb-stage {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px auto 20px !important;
+}
+
+.stream-echo-ring {
+  display: none !important;
+}
+
+.stream-orb-wrapper {
+  position: relative;
+  width: 216px;
+  height: 216px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease;
+  z-index: 3;
+}
+
+.stream-orb-wrapper:hover {
+  transform: scale(1.03);
+}
+
+.stream-orb-halo {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  background: var(--orb-halo);
+  opacity: 0.65;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+.stream-orb-stage.playing .stream-orb-halo {
+  opacity: 0.95;
+  transform: scale(1.06);
+}
+
+.stream-orb-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--orb-core);
+  box-shadow:
+    inset 0 0 30px rgba(255, 255, 255, 0.35),
+    0 14px 40px var(--primary-glow);
+  transition: box-shadow 0.3s ease;
+  overflow: hidden;
+}
+
+.stream-orb-stage.playing .stream-orb-core {
+  box-shadow:
+    inset 0 0 38px rgba(255, 255, 255, 0.45),
+    0 18px 52px var(--primary-glow),
+    0 0 56px var(--accent-cyan-glow);
+}
+
+.stream-orb-specular {
+  position: absolute;
+  top: 7%;
+  left: 12%;
+  width: 52%;
+  height: 28%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 100%);
+  filter: blur(2px);
+  transform: rotate(-28deg);
+  pointer-events: none;
+}
+
+.stream-orb-glass-btn {
+  position: absolute;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: var(--bg-modal);
+  backdrop-filter: var(--blur-modal);
+  -webkit-backdrop-filter: var(--blur-modal);
+  border: 1.5px solid var(--border-strong);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), var(--glass-highlight);
+  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 4;
+}
+
+.stream-orb-wrapper:hover .stream-orb-glass-btn {
+  border-color: var(--primary-hover);
+  transform: scale(1.08);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 24px var(--primary-glow);
+}
+
+.stream-orb-glass-btn:active {
+  transform: scale(0.95);
+}
+
+.stream-btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Заголовок и описание */
+.stream-hero-title {
+  font-size: 2.15rem;
+  font-weight: 800;
+  letter-spacing: var(--tracking-tighter);
+  margin: 0 0 8px;
+  line-height: 1.1;
+}
+
+.stream-title-gradient {
+  background: var(--stream-title-gradient);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.stream-hero-subtitle {
+  font-size: 0.96rem;
+  color: var(--text-muted);
+  max-width: 520px;
+  margin: 0 auto 22px;
+  line-height: 1.48;
+  font-weight: 400;
+}
+
+/* Карточка играющего трека внутри Потока */
+.stream-now-playing {
+  background: var(--bg-card);
+  backdrop-filter: var(--blur-modal);
+  -webkit-backdrop-filter: var(--blur-modal);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 auto 20px;
+  max-width: 520px;
+  width: 100%;
+  box-shadow: var(--shadow-card), var(--glass-highlight);
+  transition: all var(--transition-fast);
+}
+
+.stream-now-playing:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-strong);
+}
+
+.stream-np-cover-wrap {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-well);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stream-np-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stream-np-placeholder {
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stream-np-eq {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.stream-np-eq.active {
+  display: flex;
+}
+
+.eq-bar {
+  width: 3px;
+  height: 14px;
+  background: var(--accent-cyan);
+  border-radius: 2px;
+}
+
+.eq-bar:nth-child(2) { height: 18px; background: var(--primary-hover); }
+.eq-bar:nth-child(3) { height: 10px; background: var(--primary); }
+
+.stream-np-info {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+}
+
+.stream-np-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+
+.stream-np-artist {
+  font-size: 0.80rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stream-np-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stream-np-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.stream-np-btn:hover {
+  background: var(--bg-subtle-hover);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.stream-np-btn.btn-np-like.liked {
+  color: var(--like-color);
+  background: var(--badge-danger-bg);
+  border-color: var(--badge-danger-border);
+}
+
+/* Стеклянная док-панель управления Потоком */
+.stream-controls-dock {
+  background: var(--bg-card);
+  backdrop-filter: var(--blur-modal);
+  -webkit-backdrop-filter: var(--blur-modal);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  box-shadow: var(--shadow-card), var(--glass-highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stream-dock-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stream-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stream-section-caption {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.stream-dock-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+/* Чипы настроения */
+.stream-mood-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.stream-mood-chip {
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-well);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: var(--tracking-tight);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all var(--transition-fast);
+}
+
+.stream-mood-chip:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.mood-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stream-mood-chip.active {
+  color: #ffffff;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.stream-mood-chip[data-mood="default"].active {
+  background: var(--primary-gradient);
+  box-shadow: 0 3px 14px var(--primary-glow);
+}
+
+.stream-mood-chip[data-mood="energy"].active {
+  background: linear-gradient(135deg, #f97316 0%, #ec4899 100%);
+  box-shadow: 0 3px 14px rgba(249, 115, 22, 0.35);
+}
+
+.stream-mood-chip[data-mood="chill"].active {
+  background: linear-gradient(135deg, #0d9488 0%, #5e6ad2 100%);
+  box-shadow: 0 3px 14px rgba(13, 148, 136, 0.35);
+}
+
+.stream-mood-chip[data-mood="happy"].active {
+  background: linear-gradient(135deg, #eab308 0%, #06b6d4 100%);
+  color: #0f172a;
+  box-shadow: 0 3px 14px rgba(234, 179, 8, 0.35);
+}
+
+.stream-mood-chip[data-mood="sad"].active {
+  background: linear-gradient(135deg, #475569 0%, #5e6ad2 100%);
+  box-shadow: 0 3px 14px var(--primary-glow);
+}
+
+/* Селектор частоты открытий */
+.stream-discovery-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.stream-discovery-chip {
+  padding: 6px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-well);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.80rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all var(--transition-fast);
+}
+
+.chip-tag {
+  font-size: 0.70rem;
+  font-family: var(--font-mono);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.stream-discovery-chip:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.stream-discovery-chip.active {
+  background: var(--primary-tint-strong);
+  border-color: var(--border-highlight);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: var(--glass-highlight);
+}
+
+.stream-discovery-chip.active .chip-tag {
+  background: var(--primary);
+  color: var(--text-on-accent);
+}
+
+/* ==========================================================================
+   Подборки по настроению на Главной (Home Mood Collections)
+   ========================================================================== */
+.mood-collections-section {
+  margin-bottom: 28px;
+}
+
+.mood-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mood-section-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: var(--tracking-tight);
+}
+
+.mood-section-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 3px 0 0 0;
+}
+
+.mood-all-chip {
+  padding: 6px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.80rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all var(--transition-fast);
+}
+
+.mood-all-chip:hover {
+  background: var(--bg-subtle-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.mood-all-chip.active {
+  background: var(--primary-tint);
+  border-color: var(--border-highlight);
+  color: var(--primary-hover);
+}
+
+.mood-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.mood-collection-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card), var(--glass-highlight);
+  padding: 16px 18px;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 132px;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+  user-select: none;
+}
+
+.mood-collection-card:hover {
+  transform: translateY(-3px);
+  background: var(--bg-card-hover);
+  box-shadow: var(--shadow-card-hover), var(--glass-highlight);
+}
+
+.mood-collection-card.active {
+  transform: translateY(-1px);
+}
+
+.mood-card-energy {
+  border-color: rgba(249, 115, 22, 0.22);
+}
+.mood-card-energy:hover, .mood-card-energy.active {
+  border-color: rgba(249, 115, 22, 0.52);
+}
+.mood-card-energy .mood-badge-icon {
+  background: rgba(249, 115, 22, 0.14);
+  color: #f97316;
+  border: 1px solid rgba(249, 115, 22, 0.30);
+}
+.mood-card-energy .mood-quick-play-btn:hover {
+  background: #f97316;
+  border-color: #f97316;
+  color: #ffffff;
+}
+
+.mood-card-chill {
+  border-color: var(--badge-info-border);
+}
+.mood-card-chill:hover, .mood-card-chill.active {
+  border-color: var(--primary);
+}
+.mood-card-chill .mood-badge-icon {
+  background: var(--badge-info-bg);
+  color: var(--badge-info-text);
+  border: 1px solid var(--badge-info-border);
+}
+.mood-card-chill .mood-quick-play-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.mood-card-happy {
+  border-color: rgba(234, 179, 8, 0.24);
+}
+.mood-card-happy:hover, .mood-card-happy.active {
+  border-color: rgba(217, 154, 43, 0.58);
+}
+.mood-card-happy .mood-badge-icon {
+  background: rgba(217, 154, 43, 0.14);
+  color: var(--accent-amber);
+  border: 1px solid rgba(217, 154, 43, 0.32);
+}
+.mood-card-happy .mood-quick-play-btn:hover {
+  background: var(--accent-amber);
+  border-color: var(--accent-amber);
+  color: #0f172a;
+}
+
+.mood-card-sad {
+  border-color: var(--badge-cyan-border);
+}
+.mood-card-sad:hover, .mood-card-sad.active {
+  border-color: var(--accent-cyan);
+}
+.mood-card-sad .mood-badge-icon {
+  background: var(--badge-cyan-bg);
+  color: var(--badge-cyan-text);
+  border: 1px solid var(--badge-cyan-border);
+}
+.mood-card-sad .mood-quick-play-btn:hover {
+  background: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  color: #0f172a;
+}
+
+.mood-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.mood-badge-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mood-quick-play-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: all var(--transition-fast);
+}
+
+.mood-collection-card:hover .mood-quick-play-btn {
+  opacity: 1;
+}
+
+.mood-card-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.mood-card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+
+.mood-card-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+
+.mood-card-count {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-well);
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Кнопка запуска Потока на основе текущего трека */
+.stream-seed-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 12px 0 18px 0;
+  z-index: 5;
+  animation: streamSeedFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes streamSeedFadeIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.btn-start-stream-from-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--primary-tint);
+  border: 1px solid var(--border-highlight);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: var(--glass-highlight);
+  max-width: 90%;
+}
+
+.btn-start-stream-from-track:hover {
+  background: var(--primary-tint-strong);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.btn-start-stream-from-track .seed-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-hover);
+  flex-shrink: 0;
+}
+
+.btn-start-stream-from-track .seed-btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-start-stream-from-track .seed-btn-track-name {
+  color: var(--accent-cyan);
+  font-weight: 700;
+}
+
+.stream-header-badge.stream-idle {
+  opacity: 0.72;
+  background: var(--bg-subtle);
+  border-color: var(--border-subtle);
+}
+
+.stream-header-badge.stream-idle .stream-badge-pulse {
+  display: none !important;
+}
+
+/* Предупреждение об отсутствии плагинов */
+.stream-plugin-warning {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--badge-warning-bg);
+  border: 1px solid var(--badge-warning-border);
+  border-radius: var(--radius-md);
+  padding: 11px 16px;
+  max-width: 680px;
+  margin: 12px auto 16px auto;
+  text-align: left;
+  z-index: 5;
+}
+
+.stream-warning-icon {
+  color: var(--badge-warning-text);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stream-warning-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stream-warning-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--badge-warning-text);
+}
+
+.stream-warning-text {
+  font-size: 0.80rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.stream-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--badge-warning-bg);
+  border: 1px solid var(--badge-warning-border);
+  color: var(--badge-warning-text);
+  vertical-align: middle;
+  margin-left: 8px;
+}

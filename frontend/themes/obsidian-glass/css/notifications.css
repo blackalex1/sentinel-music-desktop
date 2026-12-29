@@ -1,0 +1,223 @@
+/* Sentinel Design System — Универсальные диалоговые уведомления (Obsidian Glass) */
+
+.sentinel-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-glass-overlay);
+  backdrop-filter: var(--blur-modal);
+  -webkit-backdrop-filter: var(--blur-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s;
+  padding: 20px;
+}
+
+.sentinel-dialog-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sentinel-dialog-card {
+  background: var(--bg-modal);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: var(--blur-modal);
+  -webkit-backdrop-filter: var(--blur-modal);
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  width: 100%;
+  max-width: 450px;
+  box-shadow: var(--shadow-modal), var(--glass-highlight);
+  transform: scale(0.96) translateY(10px);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+.sentinel-dialog-overlay.active .sentinel-dialog-card {
+  transform: scale(1) translateY(0);
+}
+
+.sentinel-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.sentinel-dialog-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sentinel-dialog-icon.danger {
+  background: var(--badge-danger-bg);
+  color: var(--badge-danger-text);
+  border: 1px solid var(--badge-danger-border);
+}
+
+.sentinel-dialog-icon.warning {
+  background: var(--badge-warning-bg);
+  color: var(--badge-warning-text);
+  border: 1px solid var(--badge-warning-border);
+}
+
+.sentinel-dialog-icon.primary,
+.sentinel-dialog-icon.info {
+  background: var(--badge-info-bg);
+  color: var(--badge-info-text);
+  border: 1px solid var(--badge-info-border);
+}
+
+.sentinel-dialog-icon.success {
+  background: var(--badge-success-bg);
+  color: var(--badge-success-text);
+  border: 1px solid var(--badge-success-border);
+}
+
+.sentinel-dialog-title-block {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sentinel-dialog-title {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.35;
+  letter-spacing: var(--tracking-tight);
+}
+
+.sentinel-dialog-subtitle {
+  font-size: 0.80rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.sentinel-dialog-body {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.52;
+  margin-bottom: 18px;
+  word-break: break-word;
+}
+
+.sentinel-dialog-details {
+  margin-top: 10px;
+  padding: 9px 12px;
+  background: var(--bg-well);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.80rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.sentinel-dialog-input-wrapper {
+  margin-top: 12px;
+}
+
+.sentinel-dialog-input {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.sentinel-dialog-input:focus {
+  background: var(--bg-input-focus);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-tint);
+}
+
+.sentinel-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.sentinel-dialog-btn {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  outline: none;
+  font-family: inherit;
+}
+
+.sentinel-dialog-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.sentinel-dialog-btn.btn-cancel {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  border-color: var(--border-color);
+}
+
+.sentinel-dialog-btn.btn-cancel:hover {
+  background: var(--bg-subtle-hover);
+  color: var(--text-primary);
+}
+
+.sentinel-dialog-btn.btn-confirm-danger {
+  background: linear-gradient(180deg, rgba(224, 69, 63, 0.94), rgba(190, 48, 43, 0.98));
+  color: #ffffff;
+  box-shadow: 0 4px 12px var(--accent-rose-glow);
+}
+
+.sentinel-dialog-btn.btn-confirm-danger:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.sentinel-dialog-btn.btn-confirm-primary {
+  background: var(--primary-gradient);
+  color: var(--text-on-accent);
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.sentinel-dialog-btn.btn-confirm-primary:hover {
+  background: var(--primary-gradient-hover);
+  transform: translateY(-1px);
+}
+
+.sentinel-dialog-btn.btn-confirm-warning {
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.sentinel-dialog-btn.btn-confirm-warning:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}

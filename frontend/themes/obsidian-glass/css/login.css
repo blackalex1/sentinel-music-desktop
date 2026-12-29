@@ -1,0 +1,430 @@
+/* Sentinel Design System — Страница авторизации (Obsidian Glass + Multi-Theme) */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body.login-page {
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--bg-main);
+  background-image: var(--canvas-bg-image);
+  background-size: var(--canvas-bg-size);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow-x: hidden;
+  padding: 24px;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+/* Деликатные фоновые световые акценты */
+.login-bg-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.login-bg-glow::before {
+  content: '';
+  position: absolute;
+  top: -15%;
+  left: 18%;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, var(--ambient-aura-top) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.login-bg-glow::after {
+  content: '';
+  position: absolute;
+  bottom: -15%;
+  right: 18%;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, var(--ambient-aura-bottom) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+/* Центрированная карточка авторизации */
+.login-card {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-modal);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: var(--blur-modal);
+  -webkit-backdrop-filter: var(--blur-modal);
+  border-radius: var(--radius-lg);
+  padding: 32px 28px 26px;
+  box-shadow: var(--shadow-modal), var(--glass-highlight);
+  animation: cardFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cardFadeIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Брендинг и логотип */
+.login-brand {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.logo-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-lg);
+  background: var(--primary-tint);
+  border: 1px solid var(--border-highlight);
+  box-shadow: var(--shadow-glow), var(--glass-highlight);
+  margin-bottom: 14px;
+  transition: transform var(--transition-normal);
+}
+
+.logo-wrapper:hover {
+  transform: scale(1.05) rotate(4deg);
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(0 0 8px var(--primary-glow));
+}
+
+.brand-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: var(--tracking-tighter);
+  background: var(--title-gradient);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 4px;
+}
+
+.brand-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  letter-spacing: var(--tracking-tight);
+}
+
+/* Переключатель вкладок Вход / Регистрация */
+.auth-tabs {
+  display: flex;
+  background: var(--bg-well);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  margin-bottom: 20px;
+  gap: 3px;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: calc(var(--radius-sm) - 2px);
+  cursor: pointer;
+  letter-spacing: var(--tracking-tight);
+  transition: all var(--transition-fast);
+}
+
+.auth-tab:hover {
+  color: var(--text-primary);
+}
+
+.auth-tab.active {
+  background: var(--primary-tint-strong);
+  border-color: var(--border-highlight);
+  color: var(--text-primary);
+  box-shadow: var(--glass-highlight);
+}
+
+/* Баннеры ошибок и информации */
+.login-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--badge-danger-bg);
+  border: 1px solid var(--badge-danger-border);
+  color: var(--badge-danger-text);
+  border-radius: var(--radius-md);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 16px;
+  animation: shakeAlert 0.3s ease-in-out;
+}
+
+.login-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--badge-info-bg);
+  border: 1px solid var(--badge-info-border);
+  color: var(--badge-info-text);
+  border-radius: var(--radius-md);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 16px;
+}
+
+@keyframes shakeAlert {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* Поля ввода формы */
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+  font-size: 0.95rem;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 14px 10px 38px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  letter-spacing: var(--tracking-tight);
+  outline: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-input:focus {
+  background: var(--bg-input-focus);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-tint);
+}
+
+.form-input::placeholder {
+  color: var(--text-dim);
+}
+
+.toggle-password-btn {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast);
+}
+
+.toggle-password-btn:hover {
+  color: var(--text-primary);
+}
+
+/* Кнопка отправки */
+.btn-submit {
+  width: 100%;
+  padding: 11px 20px;
+  background: var(--primary-gradient);
+  color: var(--text-on-accent);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.90rem;
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+  cursor: pointer;
+  box-shadow: 0 4px 16px var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.btn-submit:hover:not(:disabled) {
+  background: var(--primary-gradient-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px var(--primary-glow);
+}
+
+.btn-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Переключатель темы на экране входа */
+.login-theme-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.login-theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.login-theme-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.login-theme-chip.active {
+  background: var(--primary-tint);
+  border-color: var(--border-highlight);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.login-theme-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+/* Подвал карточки */
+.login-footer {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 0.74rem;
+  color: var(--text-dim);
+  letter-spacing: var(--tracking-normal);
+}
+
+/* Настройка хоста сервера */
+.login-server-host {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.btn-toggle-server {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.btn-toggle-server:hover {
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+}
+
+.server-host-form {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.form-input-sm {
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  flex: 1;
+}
+
+.btn-save-host {
+  padding: 8px 14px;
+  background: var(--primary);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-sm);
+  color: var(--text-on-accent);
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity var(--transition-fast);
+  white-space: nowrap;
+}
+
+.btn-save-host:hover {
+  opacity: 0.9;
+}
+
+/* Адаптивность для мобильных экранов */
+@media (max-width: 480px) {
+  .login-card {
+    padding: 24px 18px 20px;
+    border-radius: var(--radius-md);
+  }
+
+  .brand-title {
+    font-size: 1.35rem;
+  }
+}

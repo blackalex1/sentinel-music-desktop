@@ -1,0 +1,435 @@
+/* Sentinel Design System — Очередь воспроизведения и контекстное меню (Obsidian Glass) */
+
+.queue-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: var(--player-height);
+  width: 368px;
+  max-width: calc(100vw - 20px);
+  background: var(--bg-modal);
+  backdrop-filter: var(--blur-modal);
+  -webkit-backdrop-filter: var(--blur-modal);
+  border-left: 1px solid var(--border-color);
+  box-shadow: -10px 0 32px rgba(0, 0, 0, 0.35), var(--glass-highlight);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+  user-select: none;
+}
+
+.queue-drawer.open {
+  transform: translateX(0);
+}
+
+/* Шапка панели очереди */
+.queue-header {
+  height: var(--topbar-height);
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-topbar);
+  flex-shrink: 0;
+}
+
+.queue-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.queue-icon {
+  font-size: 1.15rem;
+  color: var(--primary-hover);
+}
+
+.queue-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.queue-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.queue-btn-action {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  letter-spacing: var(--tracking-tight);
+  transition: all var(--transition-fast);
+}
+
+.queue-btn-action:hover {
+  background: var(--bg-subtle-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.queue-btn-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.queue-btn-close:hover {
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+}
+
+/* Переключатель вкладок «Очередь» / «История» */
+.queue-nav-tabs {
+  display: flex;
+  padding: 8px 16px 0 16px;
+  background: var(--bg-well);
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.queue-tab {
+  background: none;
+  border: none;
+  padding: 7px 12px 9px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  letter-spacing: var(--tracking-tight);
+  border-bottom: 2px solid transparent;
+  transition: all var(--transition-fast);
+}
+
+.queue-tab:hover {
+  color: var(--text-primary);
+}
+
+.queue-tab.active {
+  color: var(--primary-hover);
+  border-bottom-color: var(--primary);
+}
+
+/* Прокручиваемое содержимое */
+.queue-content-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 22px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Заголовки секций */
+.queue-section-header {
+  font-size: 0.70rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.queue-btn-subaction {
+  background: none;
+  border: none;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: normal;
+  transition: color var(--transition-fast);
+}
+
+.queue-btn-subaction:hover {
+  color: var(--accent-rose);
+}
+
+/* Карточка «Сейчас играет» */
+.queue-now-playing-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--primary-tint);
+  border: 1px solid var(--border-highlight);
+  box-shadow: var(--glass-highlight);
+  border-radius: var(--radius-md);
+  margin-bottom: 4px;
+}
+
+.queue-now-playing-cover {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--bg-well);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.queue-now-playing-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.queue-track-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.queue-track-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: var(--tracking-tight);
+}
+
+.queue-track-artist {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.queue-now-playing-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.queue-track-album {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.queue-track-time {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+/* Список треков в очереди */
+.queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.queue-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.queue-item:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-color);
+}
+
+.queue-item-index {
+  font-size: 0.74rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.queue-item-play-btn {
+  font-size: 0.80rem;
+  color: var(--text-muted);
+  width: 18px;
+  text-align: center;
+  display: none;
+  flex-shrink: 0;
+}
+
+.history-item:hover .queue-item-play-btn {
+  display: block;
+  color: var(--primary);
+}
+
+.queue-item-cover {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-xs);
+  object-fit: cover;
+  background: var(--bg-well);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.queue-item-details {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.queue-item-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: var(--tracking-tight);
+}
+
+.queue-item-artist {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.queue-item-time {
+  font-size: 0.74rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.queue-btn-remove {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.queue-item:hover .queue-btn-remove {
+  opacity: 1;
+}
+
+.queue-btn-remove:hover {
+  color: var(--accent-rose);
+  background: var(--badge-danger-bg);
+}
+
+/* Пустые состояния */
+.queue-empty-state {
+  padding: 28px 14px;
+  text-align: center;
+  background: var(--bg-well);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Контекстное меню действий для строк треков */
+.track-context-menu {
+  position: fixed;
+  background: var(--bg-menu);
+  backdrop-filter: var(--blur-modal);
+  -webkit-backdrop-filter: var(--blur-modal);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 5px;
+  box-shadow: var(--shadow-modal), var(--glass-highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 1000;
+  min-width: 210px;
+  animation: contextMenuFadeIn 0.12s ease-out;
+}
+
+@keyframes contextMenuFadeIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.track-context-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  background: none;
+  border: none;
+  text-align: left;
+  letter-spacing: var(--tracking-tight);
+  transition: all var(--transition-fast);
+}
+
+.track-context-item:hover {
+  background: var(--primary-tint);
+  color: var(--primary-hover);
+}
+
+.track-context-item.danger {
+  color: var(--accent-rose);
+}
+
+.track-context-item.danger:hover {
+  background: var(--badge-danger-bg);
+  color: var(--accent-rose-hover);
+}
+
+.track-context-icon {
+  font-size: 0.92rem;
+  width: 18px;
+  text-align: center;
+}

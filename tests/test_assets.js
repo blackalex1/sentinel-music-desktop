@@ -37,10 +37,20 @@ const requiredFiles = [
     'index.html',
     'login.html',
     'js/app.js',
-    'styles/login.css',
-    'styles/player.css',
-    'styles/modals.css',
-    'styles/tracklist.css',
+    'facade/index.js',
+    'facade/runtime.js',
+    'facade/primitives.js',
+    'themes/catalog.json',
+    'themes/obsidian-glass/theme.json',
+    'themes/obsidian-glass/css/variables.css',
+    'themes/obsidian-glass/css/login.css',
+    'themes/obsidian-glass/css/player.css',
+    'themes/obsidian-glass/css/modals.css',
+    'themes/obsidian-glass/css/tracklist.css',
+    'themes/obsidian-glass/components/auth/login.html',
+    'themes/obsidian-glass/components/views/tracks.html',
+    'themes/obsidian-glass/components/views/playlists.html',
+    'js/loginApp.js',
     'img/logo.png'
 ];
 
@@ -62,10 +72,10 @@ assert.ok(loginHtml.includes('login-card') || loginHtml.includes('login-containe
 console.log('✓ index.html и login.html корректно содержат структуру приложения');
 
 // 6. Проверяем интеграцию динамического онлайн-поиска (по фонотеке и сети)
-const tracksViewPath = path.join(frontendDir, 'js', 'components', 'views', 'tracksView.js');
-const tracksViewJs = fs.readFileSync(tracksViewPath, 'utf8');
-assert.ok(tracksViewJs.includes('searchTabsBar'), 'tracksView.js должен содержать контейнер searchTabsBar');
-assert.ok(tracksViewJs.includes('searchCandidatesView'), 'tracksView.js должен содержать контейнер searchCandidatesView');
+const tracksViewHtmlPath = path.join(frontendDir, 'themes', 'obsidian-glass', 'components', 'views', 'tracks.html');
+const tracksViewHtml = fs.readFileSync(tracksViewHtmlPath, 'utf8');
+assert.ok(tracksViewHtml.includes('id="searchTabsBar"') && tracksViewHtml.includes('data-ui="tracksView.searchTabsBar"'), 'tracks.html должен содержать searchTabsBar и data-ui="tracksView.searchTabsBar"');
+assert.ok(tracksViewHtml.includes('id="searchCandidatesView"') && tracksViewHtml.includes('data-ui="tracksView.searchCandidatesView"'), 'tracks.html должен содержать searchCandidatesView и data-ui="tracksView.searchCandidatesView"');
 
 const searchJsPath = path.join(frontendDir, 'js', 'ui', 'search.js');
 const searchJs = fs.readFileSync(searchJsPath, 'utf8');
@@ -77,10 +87,27 @@ console.log('✓ Архитектура динамического поиска 
 // 7. Проверяем интеграцию переименования плейлистов во фронтенде (Desktop & Server Web UI)
 const apiJs = fs.readFileSync(path.join(frontendDir, 'js', 'api.js'), 'utf8');
 assert.ok(apiJs.includes('export async function renamePlaylist'), 'api.js должен экспортировать renamePlaylist');
-const playlistsViewJs = fs.readFileSync(path.join(frontendDir, 'js', 'components', 'views', 'playlistsView.js'), 'utf8');
-assert.ok(playlistsViewJs.includes('btnRenamePlaylist'), 'playlistsView.js должен содержать кнопку btnRenamePlaylist');
+const playlistsViewHtmlPath = path.join(frontendDir, 'themes', 'obsidian-glass', 'components', 'views', 'playlists.html');
+const playlistsViewHtml = fs.readFileSync(playlistsViewHtmlPath, 'utf8');
+assert.ok(playlistsViewHtml.includes('id="btnRenamePlaylist"') && playlistsViewHtml.includes('data-ui="playlistsView.renameBtn"'), 'playlists.html должен содержать кнопку btnRenamePlaylist и data-ui="playlistsView.renameBtn"');
 const playlistsJs = fs.readFileSync(path.join(frontendDir, 'js', 'ui', 'playlists.js'), 'utf8');
 assert.ok(playlistsJs.includes('promptRenamePlaylist'), 'ui/playlists.js должен содержать promptRenamePlaylist');
 console.log('✓ Интеграция переименования плейлистов во фронтенде верифицирована');
+
+// 8. Проверяем целостность каталога тем themes/catalog.json и базовых CSS-токенов
+const catalogPath = path.join(frontendDir, 'themes', 'catalog.json');
+const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+assert.ok(Array.isArray(catalog.themes) && catalog.themes.length >= 4, 'catalog.json должен описывать доступные темы');
+for (const themeId of catalog.themes) {
+  const manifestPath = path.join(frontendDir, 'themes', themeId, 'theme.json');
+  assert.ok(fs.existsSync(manifestPath), `Манифест темы ${themeId}/theme.json должен существовать`);
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  assert.strictEqual(manifest.id, themeId, `id в ${themeId}/theme.json должен совпадать с папкой темы`);
+}
+const varsCss = fs.readFileSync(path.join(frontendDir, 'themes', 'obsidian-glass', 'css', 'variables.css'), 'utf8');
+for (const token of ['--bg-main', '--bg-card', '--bg-elevated', '--bg-well', '--primary', '--accent-cyan', '--text-primary', '--text-secondary', '--border-subtle']) {
+  assert.ok(varsCss.includes(token), `Базовые токены темы должны содержать CSS-переменную ${token}`);
+}
+console.log('✓ Каталог тем, манифесты и обязательные CSS-токены проверены');
 
 console.log('--- ВСЕ АССЕТ-ТЕСТЫ УСПЕШНО ПРОЙДЕНЫ! ---');

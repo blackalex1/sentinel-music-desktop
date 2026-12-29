@@ -10,6 +10,7 @@ import { showPrompt } from './dialogs/notifications.js';
 import { disconnectTracksScrollObserver, setHasMoreLibraryTracks, renderTracksTable } from './trackList.js';
 import { switchView } from './navigation.js';
 import { icon } from '../core/icons.js';
+import { ui } from '../../facade/index.js';
 
 const RESERVED_PLAYLIST_TITLES = new Set(['поток', 'stream', 'discovery_buffer']);
 
@@ -20,15 +21,12 @@ function filterUserPlaylists(playlists) {
 }
 
 function updatePlaylistDetailHeader(details) {
-  const titleEl = document.getElementById('playlistDetailTitle');
+  const titleEl = ui.el('playlistsView.detailTitle');
   const tracks = details && Array.isArray(details.tracks) ? details.tracks : [];
   if (titleEl && details) {
     titleEl.innerHTML = `<span style="display: inline-flex; align-items: center; gap: 8px;">${icon('folder', { size: 20 })} <span>${escapeHtml(details.title)}</span></span> <span style="font-size: 0.88rem; font-weight: 500; color: var(--text-secondary); margin-left: 10px;">${tracks.length} треков</span>`;
   }
-  const btnRename = document.getElementById('btnRenamePlaylist');
-  if (btnRename) {
-    btnRename.style.display = details && Number(details.id) > 0 ? 'inline-flex' : 'none';
-  }
+  ui.setVisible('playlistsView.renameBtn', Boolean(details && Number(details.id) > 0), { display: 'inline-flex' });
 }
 
 export async function promptRenamePlaylist(pl) {
@@ -93,49 +91,45 @@ export async function loadPlaylistsData() {
 }
 
 export function renderPlaylistsGrid(playlists) {
-  const container = document.getElementById('playlistsGridContainer');
+  const container = ui.el('playlistsView.gridContainer');
   if (!container) return;
 
   const validPlaylists = filterUserPlaylists(playlists);
 
   if (validPlaylists.length === 0) {
     container.innerHTML = `
-      <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 50px 20px; background: rgba(255,255,255,0.02); border-radius: var(--radius-md); border: 1px dashed rgba(255,255,255,0.08);">
-        <div style="font-size: 1.1rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">У вас пока нет сохраненных плейлистов</div>
-        <div style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">Создавайте собственные подборки и добавляйте любимые треки из коллекции через контекстное меню</div>
-        <button class="btn-primary" onclick="window.showPlaylistModal && window.showPlaylistModal()">+ Создать первый плейлист</button>
+      <div class="playlists-empty-state">
+        <div style="font-size: 1.05rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">У вас пока нет сохраненных плейлистов</div>
+        <div style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 16px;">Создавайте собственные подборки и добавляйте любимые треки из коллекции через контекстное меню</div>
+        <button type="button" class="btn-primary" data-action="create-playlist-empty">+ Создать первый плейлист</button>
       </div>
     `;
+    const emptyCreateBtn = container.querySelector('[data-action="create-playlist-empty"]');
+    if (emptyCreateBtn) {
+      emptyCreateBtn.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('modal:new-playlist'));
+      });
+    }
     return;
   }
 
   container.innerHTML = '';
   validPlaylists.forEach(pl => {
     const card = document.createElement('div');
-    card.style.cssText = `
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 18px;
-      cursor: pointer;
-      transition: all var(--transition-fast);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    `;
+    card.className = 'playlist-card';
     card.innerHTML = `
-      <div style="width: 100%; aspect-ratio: 1; background: #252525; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: var(--primary);">
-        ${icon('music', { size: 36 })}
+      <div class="playlist-card-cover">
+        ${icon('music', { size: 34 })}
       </div>
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px;">
-        <div style="font-weight: 700; font-size: 1rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;">
+      <div class="playlist-card-header">
+        <div class="playlist-card-title">
           ${escapeHtml(pl.title)}
         </div>
         <button type="button" class="btn-icon btn-rename-playlist" title="Переименовать плейлист" aria-label="Переименовать плейлист" style="padding: 4px; flex-shrink: 0;">
           ${icon('edit', { size: 15 })}
         </button>
       </div>
-      <div style="font-size: 0.8rem; color: var(--text-secondary);">
+      <div class="playlist-card-meta">
         ${pl.track_count} треков
       </div>
     `;
@@ -147,15 +141,6 @@ export function renderPlaylistsGrid(playlists) {
         promptRenamePlaylist(pl);
       });
     }
-
-    card.addEventListener('mouseenter', () => {
-      card.style.background = '#282828';
-      card.style.transform = 'translateY(-4px)';
-    });
-    card.addEventListener('mouseleave', () => {
-      card.style.background = 'var(--bg-card)';
-      card.style.transform = 'none';
-    });
 
     card.addEventListener('click', () => {
       openPlaylistDetails(pl);
@@ -177,11 +162,8 @@ export async function openPlaylistDetails(pl) {
     const tracks = Array.isArray(details.tracks) ? details.tracks : [];
     updateState('tracks', tracks);
 
-    const catalog = document.getElementById('playlistsCatalogSection');
-    const detail = document.getElementById('playlistDetailSection');
-
-    if (catalog) catalog.style.display = 'none';
-    if (detail) detail.style.display = 'block';
+    ui.hide('playlistsView.catalogSection');
+    ui.show('playlistsView.detailSection', { display: 'block' });
 
     updatePlaylistDetailHeader(details);
     renderSidebarPlaylists(state.playlists);
@@ -196,58 +178,47 @@ export async function openPlaylistDetails(pl) {
 
 export function closePlaylistDetails() {
   updateState('activePlaylist', null);
-  const catalog = document.getElementById('playlistsCatalogSection');
-  const detail = document.getElementById('playlistDetailSection');
-  if (catalog) catalog.style.display = 'block';
-  if (detail) detail.style.display = 'none';
-  const container = document.getElementById('playlistTracksContainer');
-  if (container) container.innerHTML = '';
+  ui.show('playlistsView.catalogSection', { display: 'block' });
+  ui.hide('playlistsView.detailSection');
+  ui.setHtml('playlistsView.tracksContainer', '');
   renderSidebarPlaylists(state.playlists);
 }
 
 export function initPlaylistsUI() {
-  const btnBack = document.getElementById('btnBackToPlaylists');
-  if (btnBack) {
-    btnBack.addEventListener('click', () => {
-      closePlaylistDetails();
-    });
-  }
+  ui.on('playlistsView.createPlaylistBtn', 'click', () => {
+    window.dispatchEvent(new CustomEvent('modal:new-playlist'));
+  });
 
-  const btnRename = document.getElementById('btnRenamePlaylist');
-  if (btnRename) {
-    btnRename.addEventListener('click', () => {
-      if (state.activePlaylist && Number(state.activePlaylist.id) > 0) {
-        promptRenamePlaylist(state.activePlaylist);
-      }
-    });
-  }
+  ui.on('playlistsView.backBtn', 'click', () => {
+    closePlaylistDetails();
+  });
 
-  const btnPlayAll = document.getElementById('btnPlayAllPlaylist');
-  if (btnPlayAll) {
-    btnPlayAll.addEventListener('click', () => {
-      const pl = state.activePlaylist;
-      const tracks = pl && Array.isArray(pl.tracks) ? pl.tracks : [];
-      if (tracks.length > 0) {
-        playTrack(tracks[0], tracks, false);
-      }
-    });
-  }
+  ui.on('playlistsView.renameBtn', 'click', () => {
+    if (state.activePlaylist && Number(state.activePlaylist.id) > 0) {
+      promptRenamePlaylist(state.activePlaylist);
+    }
+  });
 
-  const btnShuffle = document.getElementById('btnShufflePlaylist');
-  if (btnShuffle) {
-    btnShuffle.addEventListener('click', () => {
-      const pl = state.activePlaylist;
-      const tracks = pl && Array.isArray(pl.tracks) ? [...pl.tracks] : [];
-      if (tracks.length > 0) {
-        for (let i = tracks.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
-        }
-        playTrack(tracks[0], tracks, false);
-        showToast(`Перемешан плейлист «${pl.title}»`);
+  ui.on('playlistsView.playAllBtn', 'click', () => {
+    const pl = state.activePlaylist;
+    const tracks = pl && Array.isArray(pl.tracks) ? pl.tracks : [];
+    if (tracks.length > 0) {
+      playTrack(tracks[0], tracks, false);
+    }
+  });
+
+  ui.on('playlistsView.shuffleBtn', 'click', () => {
+    const pl = state.activePlaylist;
+    const tracks = pl && Array.isArray(pl.tracks) ? [...pl.tracks] : [];
+    if (tracks.length > 0) {
+      for (let i = tracks.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
       }
-    });
-  }
+      playTrack(tracks[0], tracks, false);
+      showToast(`Перемешан плейлист «${pl.title}»`);
+    }
+  });
 
   window.addEventListener('playlists:reload', () => {
     loadPlaylistsData();
@@ -270,7 +241,7 @@ export function initPlaylistsUI() {
 }
 
 export function renderSidebarPlaylists(playlists) {
-  const list = document.getElementById('sidebarPlaylistsList');
+  const list = ui.el('app.sidebarPlaylistsList');
   if (!list) return;
 
   const validPlaylists = filterUserPlaylists(playlists);

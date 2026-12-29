@@ -13,35 +13,50 @@ import { initQueueUI, toggleQueueDrawer } from './queue.js';
 import { initUI, switchView, loadLibraryTracks, loadPlaylistsData, showAuthModal, updateUserInfoUI, loadDuplicates, toggleEqualizerModal } from './ui.js';
 import { toggleExpandedPlayer } from './ui/expandedPlayer.js';
 import { mountLayout } from './components/layout.js';
-import { loadFrontendPlugins } from './pluginLoader.js';
 import { initRemoteConnect } from './services/remote.js';
+import { loadFrontendPlugins } from './pluginLoader.js';
 import { openExternalUrl } from './ui/settings.js';
+import { initThemeEngine } from './core/themes.js';
+import { ui } from '../facade/index.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
+  window.uiFacade = ui;
+
   const token = getAuthToken();
   if (!token) {
     window.location.replace('login.html');
     return;
   }
 
-  // 0. Модульная сборка и монтирование интерфейса из компонентов
-  mountLayout(document.getElementById('app'));
+  // Регистрируем редирект на авторизацию до загрузки бандла компонентов
+  window.addEventListener('auth:required', () => {
+    window.location.replace('login.html');
+  });
 
-  // 1. Инициализация всех подсистем
+  // 0. Загружаем каталог тем и подключаем стили активной темы
+  await initThemeEngine({ page: 'app' });
+
+  // 1. Модульная сборка и монтирование HTML-компонентов активной темы
+  const mounted = await mountLayout(ui.el('app.root') || document.getElementById('app'));
+  if (!mounted) {
+    window.location.replace('login.html');
+    return;
+  }
+
+  // 2. Инициализация всех подсистем
   initPlayer();
   initStream();
   initLyrics();
   initQueueUI();
   initUI();
-  await loadFrontendPlugins();
 
-  // 1.1 Мгновенное восстановление сохраненной сессии воспроизведения (трек, очередь, позиция)
+  // 2.1 Мгновенное восстановление сохраненной сессии воспроизведения (трек, очередь, позиция)
   restorePlaybackSession();
 
-  // 2. Регистрация глобальных горячих клавиш
+  // 3. Регистрация глобальных горячих клавиш
   setupGlobalHotkeys();
 
-  // 3. Авторизация и первичная загрузка данных
+  // 4. Авторизация и первичная загрузка данных
   await bootstrapApp();
 });
 
@@ -64,6 +79,7 @@ async function bootstrapApp() {
 
         // Гарантируем загрузку плагинов при подтверждении сессии
         await loadFrontendPlugins();
+        window.dispatchEvent(new CustomEvent('plugins:loaded'));
 
         // Инициализация удаленного управления Sentinel Connect
         initRemoteConnect();
@@ -71,7 +87,11 @@ async function bootstrapApp() {
         // Загрузка начальной фонотеки
         await loadLibraryTracks();
         await loadPlaylistsData();
-        loadDuplicates();
+        if (user.is_admin) {
+          loadDuplicates();
+        } else {
+          ui.hide('app.navDuplicatesBtn');
+        }
 
         // Проверяем актуальность сессии воспроизведения с сервера (например, слушали на телефоне)
         try {
@@ -104,13 +124,21 @@ async function bootstrapApp() {
         }
         return;
       }
+      if (res.status === 401 || res.status === 403) {
+        clearAuthToken();
+        window.location.replace('login.html');
+        return;
+      }
+      // Временная ошибка сервера (5xx): сохраняем токен, инициализируем локальный режим/ожидание
+      console.warn(`Сервер вернул статус ${res.status} при проверке сессии; токен сохранён.`);
+      return;
     } catch (e) {
-      console.warn('Токен сессии недействителен, требуется повторный вход:', e);
+      console.warn('Ошибка сети при проверке сессии (сервер недоступен?), токен сохранён:', e);
+      return;
     }
   }
 
-  // Если токен отсутствует или не прошел проверку — перенаправляем на отдельную страницу авторизации
-  clearAuthToken();
+  // Токен отсутствует — перенаправляем на страницу авторизации
   window.location.replace('login.html');
 }
 
@@ -163,7 +191,7 @@ function setupGlobalHotkeys() {
 
       case 'KeyL':
         // Переключение всплывающего окна текстов песен
-        if (document.getElementById('expandedPlayerOverlay')?.classList.contains('active')) {
+        if (ui.el('expandedPlayer.overlay')?.classList.contains('active')) {
           toggleExpandedPlayer(false);
           toggleLyricsOverlay(true);
         } else {
@@ -173,7 +201,7 @@ function setupGlobalHotkeys() {
 
       case 'KeyQ':
         // Переключение панели Очереди воспроизведения
-        if (document.getElementById('expandedPlayerOverlay')?.classList.contains('active')) {
+        if (ui.el('expandedPlayer.overlay')?.classList.contains('active')) {
           toggleExpandedPlayer(false);
           toggleQueueDrawer(true);
         } else {
@@ -197,7 +225,7 @@ function setupGlobalHotkeys() {
 }
 
 function seekRelative(deltaSeconds) {
-  const audio = document.getElementById('audioElement');
+  const audio = ui.el('app.audioElement');
   if (audio && audio.duration) {
     seekTime(Math.max(0, Math.min(audio.duration, audio.currentTime + deltaSeconds)));
   }

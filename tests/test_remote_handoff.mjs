@@ -96,11 +96,38 @@ global.window = {
   }
 };
 
+const REMOTE_HANDOFF_UI_MAP = {
+  'app.audioElement': 'audioElement',
+  'player.volumeFill': 'volumeFill',
+  'expandedPlayer.volumeFill': 'expandedVolumeFill',
+  'player.shuffleBtn': 'btnShuffle',
+  'expandedPlayer.shuffleBtn': 'btnShuffle',
+  'player.repeatBtn': 'btnRepeat',
+  'expandedPlayer.repeatBtn': 'btnRepeat',
+  'player.connectBtn': 'btnPlayerConnect',
+  'player.devicePill': 'playerDevicePill',
+  'player.devicePillName': 'playerDevicePillName'
+};
+
 global.document = {
   visibilityState: 'visible',
   getElementById(id) { return elements.get(id) || null; },
-  querySelector() { return null; },
-  querySelectorAll() { return []; },
+  querySelector(selector) {
+    if (typeof selector === 'string') {
+      const m = selector.match(/^\[data-ui="([^"]+)"\]$/);
+      if (m && REMOTE_HANDOFF_UI_MAP[m[1]]) {
+        return elements.get(REMOTE_HANDOFF_UI_MAP[m[1]]) || null;
+      }
+      if (selector.startsWith('#')) {
+        return elements.get(selector.slice(1)) || null;
+      }
+    }
+    return null;
+  },
+  querySelectorAll(selector) {
+    const el = this.querySelector(selector);
+    return el ? [el] : [];
+  },
   addEventListener() {},
   createElement() {
     return {
@@ -123,8 +150,22 @@ global.fetch = async (url, opts = {}) => {
 };
 
 const { state, updateState } = await import('../../server/frontend/js/core/state.js');
-const { initPlayer, playTrack, setVolume, toggleMute, setRepeatMode, addToQueue } = await import('../../server/frontend/js/player.js');
-const { selectPlaybackDevice, resolveDeviceQueue } = await import('../../server/frontend/js/services/remote.js');
+const { audioFx } = await import('../../server/frontend/js/audioFx.js');
+const {
+  initPlayer,
+  playTrack,
+  setVolume,
+  toggleMute,
+  setRepeatMode,
+  addToQueue,
+  toggleLoudnessNormalization
+} = await import('../../server/frontend/js/player.js');
+const {
+  setEqualizerEnabledFromUI,
+  setEqualizerPresetFromUI,
+  setLimiterModeFromUI
+} = await import('../../server/frontend/js/ui/dialogs/equalizer.js');
+const { selectPlaybackDevice, resolveDeviceQueue, syncRemoteStateToPlayerUI } = await import('../../server/frontend/js/services/remote.js');
 
 global.localStorage.setItem('music_service_token', 'test_token');
 initPlayer();
@@ -132,12 +173,12 @@ initPlayer();
 console.log('--- Тесты Sentinel Connect Handoff (Web & Desktop) ---');
 
 // 1. Проверяем синхронизацию изменённых файлов между server/frontend и desktop/frontend
-for (const rel of ['services/remote.js', 'player.js', 'lyrics.js']) {
+for (const rel of ['services/remote.js', 'player.js', 'lyrics.js', 'audioFx.js', 'ui/dialogs/equalizer.js']) {
   const s = fs.readFileSync(path.join(rootDir, 'server', 'frontend', 'js', rel), 'utf8').replace(/\r\n/g, '\n');
   const d = fs.readFileSync(path.join(rootDir, 'desktop', 'frontend', 'js', rel), 'utf8').replace(/\r\n/g, '\n');
   assert.strictEqual(s, d, `Файл ${rel} должен быть синхронизирован между server/frontend и desktop/frontend`);
 }
-console.log('✓ services/remote.js, player.js и lyrics.js синхронизированы между Web и Desktop');
+console.log('✓ Все фронтенд-модули (включая DSP/EQ) синхронизированы между Web и Desktop');
 
 // 2. Проверяем resolveDeviceQueue для формата Станции (полная очередь) и Web/Android (только предстоящие)
 const trackA = { id: 10, title: 'Track A', artist: 'Artist A', duration: 180 };
@@ -281,6 +322,62 @@ assert.ok(prepCmd, 'При паузе в браузере и пустой кол
 assert.strictEqual(prepCmd.payload.auto_play, false);
 assert.strictEqual(prepCmd.payload.track.id, 30);
 console.log('✓ Пауза в браузере + пустая колонка: подготовка трека с auto_play: false');
+
+// 8. Синхронизация DSP (эквалайзер, лимитер, loudness) на колонку без перезаписи localStorage ПК
+selectPlaybackDevice(null);
+audioFx.setEnabled(false);
+audioFx.setPreset('Обычный (Flat)');
+audioFx.setLimiterMode('soft');
+localStorage.setItem('sentinel_loudness_norm', 'false');
+updateState('isLoudnessNormalization', false);
+
+const speakerWithDsp = {
+  ...speakerDevice,
+  equalizer: {
+    isEnabled: true,
+    currentPreset: 'Рок',
+    bandLevels: [4.5, 2.0, -1.0, 2.5, 4.5],
+    bassBoostPercent: 30,
+    currentLimiterMode: 'night'
+  },
+  limiter: {
+    mode: 'night',
+    is_loudness: true
+  }
+};
+updateState('availableDevices', [speakerWithDsp]);
+sentCommands.length = 0;
+
+selectPlaybackDevice(speakerWithDsp);
+assert.strictEqual(audioFx.getState().isEnabled, true, 'UI должен подхватить EQ колонки');
+assert.strictEqual(audioFx.getState().currentPreset, 'Рок');
+assert.strictEqual(audioFx.getState().currentLimiterMode, 'night');
+assert.strictEqual(state.isLoudnessNormalization, true, 'UI должен подхватить loudness колонки');
+
+setEqualizerEnabledFromUI(false);
+setEqualizerPresetFromUI('Поп');
+setLimiterModeFromUI('hard');
+toggleLoudnessNormalization();
+
+assert.ok(sentCommands.some(c => c.command === 'SET_EQUALIZER' && c.payload.enabled === false));
+assert.ok(sentCommands.some(c => c.command === 'SET_EQUALIZER' && c.payload.preset === 'Поп'));
+assert.ok(sentCommands.some(c => c.command === 'SET_LIMITER' && c.payload.mode === 'hard'));
+assert.ok(sentCommands.some(c => c.command === 'SET_LIMITER' && c.payload.loudness_enabled === false));
+assert.strictEqual(localStorage.getItem('sentinel_eq_enabled'), 'false', 'EQ localStorage ПК не должен перезаписываться');
+assert.strictEqual(localStorage.getItem('sentinel_eq_preset'), 'Обычный (Flat)', 'Пресет localStorage ПК не должен перезаписываться');
+assert.strictEqual(localStorage.getItem('sentinel_limiter_mode'), 'soft', 'Лимитер localStorage ПК не должен перезаписываться');
+assert.strictEqual(localStorage.getItem('sentinel_loudness_norm'), 'false', 'Loudness localStorage ПК не должен перезаписываться');
+
+// Устаревшее эхо state_update сразу после клика не откатывает UI (1.2с защита), а после возврата на ПК восстанавливаются локальные настройки
+syncRemoteStateToPlayerUI(speakerWithDsp);
+assert.strictEqual(audioFx.getState().currentPreset, 'Поп');
+
+selectPlaybackDevice(null);
+assert.strictEqual(audioFx.getState().isEnabled, false);
+assert.strictEqual(audioFx.getState().currentPreset, 'Обычный (Flat)');
+assert.strictEqual(audioFx.getState().currentLimiterMode, 'soft');
+assert.strictEqual(state.isLoudnessNormalization, false);
+console.log('✓ DSP (EQ/Лимитер/Loudness) синхронизируется с колонкой без затирания настроек ПК');
 
 console.log('\n--- ВСЕ ТЕСТЫ SENTINEL CONNECT HANDOFF ПРОЙДЕНЫ! ---');
 process.exit(0);

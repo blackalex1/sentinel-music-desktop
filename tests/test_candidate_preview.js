@@ -236,6 +236,10 @@ global.document.getElementById = (id) => {
   if (id === 'audioElement') return mockAudioElement;
   return null;
 };
+global.document.querySelector = (sel) => {
+  if (sel === '[data-ui="app.audioElement"]' || sel === '#audioElement') return mockAudioElement;
+  return null;
+};
 global.document.body = {
   appendChild() {}
 };
